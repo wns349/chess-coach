@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-t="title">Chess coach</h1>
+    <p data-t="sub">Play the engine. When you slip, watch what your move allows, then see the better one.</p>
+  </div>
+  <div class="seg lang" role="group" aria-label="Language">
+    <button id="langEn" class="on">EN</button>
+    <button id="langKo" lang="ko">한국어</button>
+  </div>
+</header>
+
+<main>
+  <section class="play">
+    <div class="boardwrap">
+      <div class="banner" id="banner" hidden></div>
+      <div class="boardrow">
+        <div class="evalbar" id="evalbar" title="Evaluation"><div id="evalfill"></div><span id="evaltext">0.0</span></div>
+        <div class="frame">
+          <div id="board" aria-label="Chess board">
+            <div id="squares"></div>
+            <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+            <div id="pieces"></div>
+          </div>
+        </div>
+      </div>
+      <div class="hintbox" id="hintbox" hidden></div>
+      <div class="status" id="status">Loading engine…</div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card setup">
+      <div class="row">
+        <div class="seg" role="group" aria-label="Play as">
+          <button id="asWhite" class="on" data-t="white">White</button>
+          <button id="asBlack" data-t="black">Black</button>
+        </div>
+        <select id="level" aria-label="Engine strength">
+          <option value="0" data-t="lv0">Beginner</option>
+          <option value="1" selected data-t="lv1">Casual</option>
+          <option value="2" data-t="lv2">Club</option>
+          <option value="3" data-t="lv3">Strong</option>
+        </select>
+      </div>
+      <div class="row">
+        <button id="newGame" class="primary" data-t="newGame">New game</button>
+        <button id="hint" data-t="hint">Hint</button>
+        <button id="undo" data-t="undo">Take back</button>
+      </div>
+    </div>
+
+    <div class="card coach" id="coach" hidden>
+      <div class="head">
+        <span class="badge" id="cBadge"></span>
+        <div>
+          <h2 id="cTitle"></h2>
+          <p id="cSub"></p>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button id="tabBad" class="on" data-t="tabBad">What happens</button>
+        <button id="tabGood">Better move</button>
+      </div>
+      <p class="caption" id="caption"></p>
+      <div class="dots" id="dots"></div>
+      <div class="row ctl">
+        <button id="prev" aria-label="Previous step">◀</button>
+        <button id="play" aria-label="Play or pause">Pause</button>
+        <button id="next" aria-label="Next step">▶</button>
+        <button id="replay" data-t="replay">Replay</button>
+      </div>
+      <div class="row">
+        <button id="retry" class="primary" data-t="retry">Take back and retry</button>
+        <button id="cont">Keep playing</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tally" id="tally"></div>
+      <ol class="moves" id="moves"></ol>
+      <p class="tip" data-t="tip">Tap any rated move of yours to replay it.</p>
+    </div>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
