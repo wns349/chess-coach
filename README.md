@@ -1,42 +1,67 @@
 # Chess coach
 
-Live at https://chess.jslim.dev
+**Play the engine. When you blunder, watch why.**
 
-Play against Stockfish in the browser. Every move you make is rated
-(best / good / inaccuracy / mistake / blunder). On a mistake or blunder the
-game pauses and the board plays out an animated simulation:
+▶ **[chess.jslim.dev](https://chess.jslim.dev)**
 
-1. **What happens**: your move, then the engine's punishing reply line, with
-   arrows, threatened pieces pulsing and a running caption (forks, hanging
-   pieces, removed defenders, mates).
-2. **Better move**: rewinds and plays the engine's best move and its line instead.
+Most chess apps tell you a move was a blunder and show the best move. They rarely show you *what goes wrong*.
+Chess coach pauses the game after a mistake and plays it out on the board: your move, the reply that punishes it,
+and what you lose. Then it rewinds and shows the better move.
 
-Then take the move back and retry, or keep playing.
+![The replay after a blunder: the board shows the bishop left hanging, with a caption explaining why](docs/replay.png)
 
-**Hint** works in three steps: a short idea first ("Claim the center with a pawn"),
-then which piece to move, then the move itself.
+## Features
 
-English and Korean (한국어) are available from the switch in the top corner.
+- **Play Stockfish** as White or Black, at four strengths from Beginner to Strong.
+- **Every move gets a rating**: best ★, good ✓, inaccuracy ?!, mistake ?, blunder ??.
+- **Animated replays** after a mistake or blunder:
+  - **What happens**: your move, then the engine's punishing line, with arrows, threatened pieces pulsing red,
+    and a caption for each step ("nothing defends a6, so your bishop can simply be taken", "that's a fork").
+  - **Better move**: the same position, with the engine's choice and how it continues.
+  - Then **take back and retry**, or keep playing. Tap any rated move in the list to watch its replay again.
+- **Hints in three steps**: a short idea first ("Claim the center with a pawn", "Your knight is in danger"),
+  then the piece to move, then the move itself.
+- **English and Korean** (한국어), picked from your browser language and switchable at any time.
+- Pawn promotion choice, a Win / Lose / Draw screen, and your game is saved if you reload.
 
-## Run it
+![A hint: "Claim the center with a pawn", with the pawn to move circled](docs/hint.png)
 
-    ./serve.sh        # then open http://localhost:8000
+## How it works
 
-(Any static server works; it must serve `.wasm` as `application/wasm`.)
+Everything runs in your browser. There's no server and no account.
+
+- [Stockfish 18](https://stockfishchess.org/) (lite, single-threaded WebAssembly build from
+  [stockfish.js](https://github.com/nmrugg/stockfish.js)) runs in two Web Workers: one plays against you, the other
+  analyses your moves.
+- Each move is rated by the drop in winning chances between the position before it and after it.
+- The replay captions come from simple rules on top of the engine's lines: hanging pieces, a defender moved away,
+  forks, threats and forced mates. No AI-written text, so the explanations always match the board.
+- [chess.js](https://github.com/jhlywa/chess.js) handles the rules of chess.
+
+## Run it locally
+
+No build step. Serve the folder with any static server that sends `.wasm` as `application/wasm`:
+
+```bash
+./serve.sh          # http://localhost:8000
+```
 
 ## Files
 
-- `index.html`, `style.css`, `app.js`: the app (no build step)
-- `i18n.js`: all text, English and Korean
-- `pieces/`: "cburnett" piece set (GPLv2+, see license file)
-- `vendor/chess.js`: chess.js 1.4.0 (move rules)
-- `engine/`: Stockfish 18 lite, single-threaded WASM (GPL-3.0, see license file)
+| Path | What it is |
+| --- | --- |
+| `index.html`, `style.css`, `app.js` | the app |
+| `i18n.js` | every piece of text, English and Korean |
+| `engine/` | Stockfish 18 lite (WASM) |
+| `vendor/chess.js` | chess.js 1.4.0 |
+| `pieces/` | the cburnett piece set (SVG) |
 
 ## Deploy
 
 Hosted on Cloudflare Pages, connected to this repo: no build command, output directory `/`.
-Every push to `main` deploys. Custom domain: `chess.jslim.dev`.
+Every push to `main` deploys to [chess.jslim.dev](https://chess.jslim.dev).
 
 ## License
 
-GPL-3.0 (see `LICENSE`). Stockfish is GPL-3.0 and the cburnett pieces are GPLv2+.
+GPL-3.0, see [LICENSE](LICENSE). Stockfish is GPL-3.0, and the
+[cburnett pieces](https://github.com/lichess-org/lila/tree/master/public/piece/cburnett) by Colin M.L. Burnett are GPLv2+.
