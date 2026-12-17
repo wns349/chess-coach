@@ -47,7 +47,7 @@ main{max-width:1240px;margin:0 auto;padding:12px 16px 40px;display:grid;gap:20px
 .pc.bk{background-image:url(pieces/bK.svg)}.pc.bq{background-image:url(pieces/bQ.svg)}.pc.br{background-image:url(pieces/bR.svg)}
 .pc.bb{background-image:url(pieces/bB.svg)}.pc.bn{background-image:url(pieces/bN.svg)}.pc.bp{background-image:url(pieces/bP.svg)}
 .pc.ghost{opacity:0}
-.pc.drag{transition:none;z-index:5;scale:1.15;filter:drop-shadow(0 8px 6px #0005)}
+.pc.drag{transition:none;z-index:5;filter:drop-shadow(0 8px 6px #0005)}
 .banner{width:fit-content;max-width:100%;margin:0 auto 10px;background:var(--blunder);color:#fff;padding:5px 14px;border-radius:99px;font-size:14px;font-weight:600}
 .banner.good{background:var(--best)}
 .status{margin-top:10px;color:var(--mute);font-size:15px;min-height:1.5em}

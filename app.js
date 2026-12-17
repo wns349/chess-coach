@@ -621,7 +621,7 @@ $('board').addEventListener('pointerdown', ev => {
 function moveDrag(ev) {
   if (!drag) return;
   const r = $('board').getBoundingClientRect(), s = r.width / 8;
-  drag.el.style.transform = `translate(${ev.clientX - r.left - s / 2}px,${ev.clientY - r.top - s / 2}px)`;
+  drag.el.style.transform = `translate(${ev.clientX - r.left - s / 2}px,${ev.clientY - r.top - s / 2}px) scale(1.15)`;
 }
 $('board').addEventListener('pointermove', moveDrag);
 $('board').addEventListener('pointerup', ev => {
