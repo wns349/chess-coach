@@ -107,7 +107,9 @@ footer a:hover span{text-decoration:underline}
 .overcard{background:var(--panel);color:var(--ink);border-radius:16px;padding:24px 28px;text-align:center;max-width:86%;box-shadow:0 20px 50px #0006}
 .overcard h2{margin:0 0 4px;font:700 clamp(40px,9vw,68px)/1 Outfit,"Noto Sans KR",sans-serif;letter-spacing:.02em}
 .overcard h2.win{color:var(--best)}.overcard h2.lose{color:var(--blunder)}.overcard h2.draw{color:var(--mute)}
+.overcard h3{margin:0 0 4px;font:700 26px/1.2 Outfit,"Noto Sans KR",sans-serif}
 .overcard p{margin:6px 0 14px;color:var(--mute)}
 .overcard .tally{justify-content:center}
 .overcard .row{justify-content:center;margin-top:14px}
 .sq .threat.hintp{box-shadow:inset 0 0 0 4px var(--accent),0 0 14px var(--accent)}
+.seg button.on:disabled{opacity:.8}

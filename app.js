@@ -247,7 +247,7 @@ async function newGame() {
   gen++;
   game = new Chess();
   entries = []; sel = null; resetHint(); lastMove = null; paused = false; busy = false;
-  closeReview(); hideOver(); $('promo').hidden = true;
+  closeReview(); hideOver(); $('promo').hidden = true; $('confirm').hidden = true;
   buildSquares();
   drawLive();
   renderMoves();
@@ -388,7 +388,21 @@ function hintIdea(fen, a) {
 }
 
 // ---------- move list ----------
+const inProgress = () => entries.length > 0 && !game.isGameOver();
+function lockSetup() {
+  const lock = inProgress();
+  for (const id of ['asWhite', 'asBlack', 'level']) {
+    $(id).disabled = lock;
+    $(id).title = lock ? L().locked : '';
+  }
+}
+function askNewGame() {
+  if (!inProgress()) return newGame();
+  $('confirm').hidden = false;
+  $('confirmNo').focus();
+}
 function renderMoves() {
+  lockSetup();
   const ol = $('moves');
   let h = '';
   const startBlack = entries[0] && entries[0].color === 'b';
@@ -634,10 +648,12 @@ $('board').addEventListener('pointerup', ev => {
 });
 $('board').addEventListener('pointercancel', () => { drag = null; drawLive(); });
 
-$('asWhite').onclick = () => { user = 'w'; $('asWhite').classList.add('on'); $('asBlack').classList.remove('on'); newGame(); };
-$('asBlack').onclick = () => { user = 'b'; $('asBlack').classList.add('on'); $('asWhite').classList.remove('on'); newGame(); };
+$('asWhite').onclick = () => { if (inProgress()) return; user = 'w'; $('asWhite').classList.add('on'); $('asBlack').classList.remove('on'); newGame(); };
+$('asBlack').onclick = () => { if (inProgress()) return; user = 'b'; $('asBlack').classList.add('on'); $('asWhite').classList.remove('on'); newGame(); };
 $('level').onchange = () => { level = +$('level').value; save(); };
-$('newGame').onclick = newGame;
+$('newGame').onclick = askNewGame;
+$('confirmYes').onclick = () => { $('confirm').hidden = true; newGame(); };
+$('confirmNo').onclick = () => { $('confirm').hidden = true; };
 $('undo').onclick = takeBack;
 $('hint').onclick = hint;
 $('tabBad').onclick = () => setScene('bad');
@@ -663,6 +679,7 @@ $('moves').addEventListener('click', ev => {
 });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && !$('promo').hidden) { $('promo').hidden = true; drawLive(); return; }
+  if (ev.key === 'Escape' && !$('confirm').hidden) { $('confirm').hidden = true; return; }
   if (ev.key === 'Escape' && !$('over').hidden) return hideOver();
   if (!review || ev.target.closest('input,select')) return;
   if (ev.key === 'ArrowLeft') step(-1);

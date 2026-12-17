@@ -33,6 +33,16 @@
             <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
             <div id="pieces"></div>
             <div class="promo" id="promo" hidden></div>
+            <div class="over" id="confirm" hidden>
+              <div class="overcard">
+                <h3 data-t="confirmTitle">Start a new game?</h3>
+                <p data-t="confirmBody">The game in progress will be lost.</p>
+                <div class="row">
+                  <button id="confirmYes" class="primary" data-t="confirmYes">Start new game</button>
+                  <button id="confirmNo" data-t="confirmNo">Keep playing</button>
+                </div>
+              </div>
+            </div>
             <div class="over" id="over" hidden>
               <div class="overcard">
                 <h2 id="overTitle"></h2>
