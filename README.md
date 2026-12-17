@@ -1,5 +1,7 @@
 # Chess coach
 
+Live at https://chess.jslim.dev
+
 Play against Stockfish in the browser. Every move you make is rated
 (best / good / inaccuracy / mistake / blunder). On a mistake or blunder the
 game pauses and the board plays out an animated simulation:
@@ -29,3 +31,12 @@ English and Korean (한국어) are available from the switch in the top corner.
 - `pieces/`: "cburnett" piece set (GPLv2+, see license file)
 - `vendor/chess.js`: chess.js 1.4.0 (move rules)
 - `engine/`: Stockfish 18 lite, single-threaded WASM (GPL-3.0, see license file)
+
+## Deploy
+
+Hosted on Cloudflare Pages, connected to this repo: no build command, output directory `/`.
+Every push to `main` deploys. Custom domain: `chess.jslim.dev`.
+
+## License
+
+GPL-3.0 (see `LICENSE`). Stockfish is GPL-3.0 and the cburnett pieces are GPLv2+.
