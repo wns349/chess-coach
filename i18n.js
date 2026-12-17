@@ -15,6 +15,10 @@ export const T = {
     tabBad: 'What happens', better: s => `Better: ${s}`, replay: 'Replay', play: 'Play', pause: 'Pause',
     retry: 'Take back and retry', cont: 'Keep playing', back: 'Back to game',
     tip: 'Tap any rated move of yours to replay it.',
+    seeBoard: 'See the board',
+    win: 'You win!', lose: 'You lose', drawn: 'Draw',
+    end: { mate: 'by checkmate', stalemate: 'by stalemate', repetition: 'by threefold repetition', material: 'not enough pieces to mate', fifty: 'by the 50-move rule' },
+    promoteTo: 'Promote to',
     st: {
       loading: 'Loading engine…', lost: 'Checkmate. The engine wins.', won: 'Checkmate. You win!', draw: 'Draw.',
       paused: 'Game paused. Watch the replay, then retry or keep playing.',
@@ -85,6 +89,10 @@ export const T = {
     tabBad: '이렇게 됩니다', better: s => `더 좋은 수: ${s}`, replay: '다시 보기', play: '재생', pause: '일시정지',
     retry: '무르고 다시 두기', cont: '계속 두기', back: '게임으로 돌아가기',
     tip: '평가가 붙은 내 수를 누르면 다시 볼 수 있어요.',
+    seeBoard: '보드 보기',
+    win: '승리!', lose: '패배', drawn: '무승부',
+    end: { mate: '체크메이트', stalemate: '스테일메이트', repetition: '3회 동형 반복', material: '메이트할 기물 부족', fifty: '50수 규칙' },
+    promoteTo: '승격할 기물',
     st: {
       loading: '엔진 불러오는 중…', lost: '체크메이트. 엔진이 이겼습니다.', won: '체크메이트. 당신이 이겼습니다!', draw: '무승부입니다.',
       paused: '게임이 멈췄어요. 리플레이를 본 뒤 다시 두거나 계속 두세요.',

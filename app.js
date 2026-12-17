@@ -214,6 +214,27 @@ function classify(e) {
 let stKey = ['loading'];
 function status(k, ...a) { stKey = [k, ...a]; const v = L().st[k]; $('status').textContent = typeof v === 'function' ? v(...a) : v; }
 
+function gameOverInfo() {
+  if (!game.isGameOver()) return null;
+  let res = 'drawn', why = 'stalemate';
+  if (game.isCheckmate()) { res = game.turn() === user ? 'lose' : 'win'; why = 'mate'; }
+  else if (game.isStalemate()) why = 'stalemate';
+  else if (game.isThreefoldRepetition()) why = 'repetition';
+  else if (game.isInsufficientMaterial()) why = 'material';
+  else why = 'fifty';
+  return { res, why };
+}
+function showOver() {
+  const g = gameOverInfo(); if (!g) return;
+  const h = $('overTitle');
+  h.textContent = L()[g.res];
+  h.className = g.res === 'win' ? 'win' : g.res === 'lose' ? 'lose' : 'draw';
+  $('overWhy').textContent = L().end[g.why];
+  $('overTally').innerHTML = $('tally').innerHTML;
+  $('over').hidden = false;
+}
+function hideOver() { $('over').hidden = true; }
+
 function turnStatus() {
   if (game.isCheckmate()) return status(game.turn() === user ? 'lost' : 'won');
   if (game.isDraw() || game.isStalemate()) return status('draw');
@@ -226,7 +247,7 @@ async function newGame() {
   gen++;
   game = new Chess();
   entries = []; sel = null; resetHint(); lastMove = null; paused = false; busy = false;
-  closeReview();
+  closeReview(); hideOver(); $('promo').hidden = true;
   buildSquares();
   drawLive();
   renderMoves();
@@ -250,7 +271,7 @@ async function userMove(m) {
   busy = true;
   if (game.isGameOver()) {
     e.rating = game.isCheckmate() ? 'best' : 'good';
-    busy = false; renderMoves(); turnStatus(); return true;
+    busy = false; renderMoves(); turnStatus(); setTimeout(showOver, 600); return true;
   }
   status('checking');
   const pre = await analyze(fenBefore);
@@ -284,6 +305,7 @@ async function engineMove() {
   busy = false;
   if (!review) drawLive(mv);
   renderMoves(); save(); turnStatus();
+  if (game.isGameOver()) setTimeout(showOver, 600);
   if (!game.isGameOver()) analyze(game.fen()).then(a => { if (g === gen && game.fen() === mv.after) setEval(score(a)); });
 }
 
@@ -302,7 +324,7 @@ function takeBackTo(i) {
   paused = false; busy = false; sel = null; resetHint();
   const h = game.history({ verbose: true });
   lastMove = h[h.length - 1] || null;
-  closeReview();
+  closeReview(); hideOver();
   drawLive(); renderMoves(); save(); turnStatus();
   analyze(game.fen()).then(a => setEval(score(a)));
 }
@@ -556,8 +578,29 @@ function canMove() { return ready && !busy && !paused && !review && game.turn() 
 function tryMove(from, to) {
   const ok = game.moves({ square: from, verbose: true }).find(m => m.to === to);
   if (!ok) return false;
-  userMove({ from, to, promotion: 'q' });
+  if (ok.promotion) { askPromotion(from, to); return true; }
+  userMove({ from, to });
   return true;
+}
+function askPromotion(from, to) {
+  sel = null; drawLive();
+  // show the moving pawn on the promotion square while choosing
+  const box = $('promo');
+  box.textContent = '';
+  box.setAttribute('aria-label', L().promoteTo);
+  const [x, y] = sqXY(to);
+  ['q', 'r', 'b', 'n'].forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt pc ' + user + t;
+    b.setAttribute('aria-label', pn(t));
+    b.style.left = x * 12.5 + '%';
+    b.style.top = (y === 0 ? i : 7 - i) * 12.5 + '%';
+    b.onclick = ev => { ev.stopPropagation(); box.hidden = true; userMove({ from, to, promotion: t }); };
+    box.appendChild(b);
+  });
+  box.onclick = () => { box.hidden = true; drawLive(); };
+  box.hidden = false;
+  box.querySelector('button').focus();
 }
 $('board').addEventListener('pointerdown', ev => {
   if (!canMove()) return;
@@ -611,12 +654,16 @@ $('play').onclick = () => {
 $('replay').onclick = () => setScene(review ? review.scene : 'bad');
 $('retry').onclick = () => { if (review) takeBackTo(entries.indexOf(review.e)); };
 $('cont').onclick = leaveReview;
+$('overNew').onclick = newGame;
+$('overClose').onclick = hideOver;
 $('moves').addEventListener('click', ev => {
   const t = ev.target.closest('.mv.click'); if (!t || busy) return;
   const e = entries[+t.dataset.i];
   if (e && e.pre) openReview(e, false);
 });
 document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && !$('promo').hidden) { $('promo').hidden = true; drawLive(); return; }
+  if (ev.key === 'Escape' && !$('over').hidden) return hideOver();
   if (!review || ev.target.closest('input,select')) return;
   if (ev.key === 'ArrowLeft') step(-1);
   if (ev.key === 'ArrowRight') step(1);
@@ -653,6 +700,7 @@ function setLang(l, store = true) {
   status(...stKey);
   renderMoves();
   if (hintStep) showHint(); else $('hint').textContent = L().hint;
+  if (!$('over').hidden) showOver();
   if (review) {
     const i = review.i;
     review.frames = buildFrames(review.e, review.scene); review.i = Math.min(i, review.frames.length - 1);
@@ -681,7 +729,8 @@ renderMoves();
   }
   ready = true;
   $('level').addEventListener('change', () => opp.cmd(`setoption name Skill Level value ${LEVELS[level].skill}`));
-  if (game.turn() !== user && !game.isGameOver()) engineMove();
+  if (game.isGameOver()) { turnStatus(); showOver(); }
+  else if (game.turn() !== user) engineMove();
   else { turnStatus(); analyze(game.fen()).then(a => setEval(score(a))); }
 })();
 window.__coach = { get game() { return game; }, get entries() { return entries; }, userMove, get review() { return review; }, newGame };
