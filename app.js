@@ -247,7 +247,7 @@ async function newGame() {
   gen++;
   game = new Chess();
   entries = []; sel = null; resetHint(); lastMove = null; paused = false; busy = false;
-  closeReview(); hideOver(); $('promo').hidden = true; $('confirm').hidden = true;
+  closeReview(); hideOver(); $('promo').hidden = true; $('setup').hidden = true;
   buildSquares();
   drawLive();
   renderMoves();
@@ -389,17 +389,30 @@ function hintIdea(fen, a) {
 
 // ---------- move list ----------
 const inProgress = () => entries.length > 0 && !game.isGameOver();
+let pick = 'w';
 function lockSetup() {
-  const lock = inProgress();
-  for (const id of ['asWhite', 'asBlack', 'level']) {
-    $(id).disabled = lock;
-    $(id).title = lock ? L().locked : '';
-  }
+  $('meta').innerHTML = L().meta(L()[user === 'w' ? 'white' : 'black'], L()['lv' + level]);
 }
-function askNewGame() {
-  if (!inProgress()) return newGame();
-  $('confirm').hidden = false;
-  $('confirmNo').focus();
+function setPick(c) {
+  pick = c;
+  for (const b of $('pick').children) b.classList.toggle('on', b.dataset.c === c);
+}
+// Choose color and strength before a game starts. The engine waits until Start.
+function askNewGame(first) {
+  hideOver();
+  setPick(pick);
+  $('level').value = level;
+  $('setupWarn').hidden = !inProgress();
+  $('setupCancel').hidden = first === true;
+  $('setup').hidden = false;
+  $('setupStart').focus();
+}
+function startFromSetup() {
+  user = pick === 'r' ? (Math.random() < .5 ? 'w' : 'b') : pick;
+  level = +$('level').value;
+  if (opp) opp.cmd(`setoption name Skill Level value ${LEVELS[level].skill}`);
+  $('setup').hidden = true;
+  newGame();
 }
 function renderMoves() {
   lockSetup();
@@ -648,12 +661,10 @@ $('board').addEventListener('pointerup', ev => {
 });
 $('board').addEventListener('pointercancel', () => { drag = null; drawLive(); });
 
-$('asWhite').onclick = () => { if (inProgress()) return; user = 'w'; $('asWhite').classList.add('on'); $('asBlack').classList.remove('on'); newGame(); };
-$('asBlack').onclick = () => { if (inProgress()) return; user = 'b'; $('asBlack').classList.add('on'); $('asWhite').classList.remove('on'); newGame(); };
-$('level').onchange = () => { level = +$('level').value; save(); };
+$('pick').onclick = ev => { const b = ev.target.closest('button'); if (b) setPick(b.dataset.c); };
 $('newGame').onclick = askNewGame;
-$('confirmYes').onclick = () => { $('confirm').hidden = true; newGame(); };
-$('confirmNo').onclick = () => { $('confirm').hidden = true; };
+$('setupStart').onclick = startFromSetup;
+$('setupCancel').onclick = () => { $('setup').hidden = true; };
 $('undo').onclick = takeBack;
 $('hint').onclick = hint;
 $('tabBad').onclick = () => setScene('bad');
@@ -670,7 +681,7 @@ $('play').onclick = () => {
 $('replay').onclick = () => setScene(review ? review.scene : 'bad');
 $('retry').onclick = () => { if (review) takeBackTo(entries.indexOf(review.e)); };
 $('cont').onclick = leaveReview;
-$('overNew').onclick = newGame;
+$('overNew').onclick = askNewGame;
 $('overClose').onclick = hideOver;
 $('moves').addEventListener('click', ev => {
   const t = ev.target.closest('.mv.click'); if (!t || busy) return;
@@ -679,7 +690,7 @@ $('moves').addEventListener('click', ev => {
 });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && !$('promo').hidden) { $('promo').hidden = true; drawLive(); return; }
-  if (ev.key === 'Escape' && !$('confirm').hidden) { $('confirm').hidden = true; return; }
+  if (ev.key === 'Escape' && !$('setup').hidden) { if (!$('setupCancel').hidden) $('setup').hidden = true; return; }
   if (ev.key === 'Escape' && !$('over').hidden) return hideOver();
   if (!review || ev.target.closest('input,select')) return;
   if (ev.key === 'ArrowLeft') step(-1);
@@ -696,8 +707,7 @@ function restore() {
     const d = JSON.parse(localStorage.getItem('chess-coach') || 'null');
     if (!d) return;
     user = d.user === 'b' ? 'b' : 'w'; level = d.level ?? 1; if (T[d.lang]) lang = d.lang;
-    $('level').value = level;
-    $('asWhite').classList.toggle('on', user === 'w'); $('asBlack').classList.toggle('on', user === 'b');
+    pick = user;
     if (d.pgn) {
       game.loadPgn(d.pgn);
       const h = game.history({ verbose: true });
@@ -745,8 +755,8 @@ renderMoves();
     return;
   }
   ready = true;
-  $('level').addEventListener('change', () => opp.cmd(`setoption name Skill Level value ${LEVELS[level].skill}`));
-  if (game.isGameOver()) { turnStatus(); showOver(); }
+  if (!entries.length) { turnStatus(); askNewGame(true); }
+  else if (game.isGameOver()) { turnStatus(); showOver(); }
   else if (game.turn() !== user) engineMove();
   else { turnStatus(); analyze(game.fen()).then(a => setEval(score(a))); }
 })();

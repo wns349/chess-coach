@@ -33,13 +33,26 @@
             <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
             <div id="pieces"></div>
             <div class="promo" id="promo" hidden></div>
-            <div class="over" id="confirm" hidden>
-              <div class="overcard">
-                <h3 data-t="confirmTitle">Start a new game?</h3>
-                <p data-t="confirmBody">The game in progress will be lost.</p>
+            <div class="over" id="setup" hidden>
+              <div class="overcard setupcard">
+                <h3 data-t="newGame">New game</h3>
+                <p class="warn" id="setupWarn" data-t="confirmBody" hidden>The game in progress will be lost.</p>
+                <label class="lbl" data-t="playAs">Play as</label>
+                <div class="seg pick" role="group" id="pick">
+                  <button data-c="w" class="on" data-t="white">White</button>
+                  <button data-c="b" data-t="black">Black</button>
+                  <button data-c="r" data-t="random">Random</button>
+                </div>
+                <label class="lbl" for="level" data-t="strength">Engine strength</label>
+                <select id="level">
+                  <option value="0" data-t="lv0">Beginner</option>
+                  <option value="1" selected data-t="lv1">Casual</option>
+                  <option value="2" data-t="lv2">Club</option>
+                  <option value="3" data-t="lv3">Strong</option>
+                </select>
                 <div class="row">
-                  <button id="confirmYes" class="primary" data-t="confirmYes">Start new game</button>
-                  <button id="confirmNo" data-t="confirmNo">Keep playing</button>
+                  <button id="setupStart" class="primary" data-t="start">Start</button>
+                  <button id="setupCancel" data-t="confirmNo">Keep playing</button>
                 </div>
               </div>
             </div>
@@ -64,18 +77,7 @@
 
   <aside>
     <div class="card setup">
-      <div class="row">
-        <div class="seg" role="group" aria-label="Play as">
-          <button id="asWhite" class="on" data-t="white">White</button>
-          <button id="asBlack" data-t="black">Black</button>
-        </div>
-        <select id="level" aria-label="Engine strength">
-          <option value="0" data-t="lv0">Beginner</option>
-          <option value="1" selected data-t="lv1">Casual</option>
-          <option value="2" data-t="lv2">Club</option>
-          <option value="3" data-t="lv3">Strong</option>
-        </select>
-      </div>
+      <p class="meta" id="meta"></p>
       <div class="row">
         <button id="newGame" class="primary" data-t="newGame">New game</button>
         <button id="hint" data-t="hint">Hint</button>

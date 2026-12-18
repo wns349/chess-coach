@@ -112,4 +112,12 @@ footer a:hover span{text-decoration:underline}
 .overcard .tally{justify-content:center}
 .overcard .row{justify-content:center;margin-top:14px}
 .sq .threat.hintp{box-shadow:inset 0 0 0 4px var(--accent),0 0 14px var(--accent)}
-.seg button.on:disabled{opacity:.8}
+.meta{margin:0 0 10px;color:var(--mute);font-size:15px}
+.meta b{color:var(--ink);font-weight:600}
+.setupcard{text-align:start;min-width:min(320px,86%)}
+.setupcard h3{text-align:center}
+.setupcard .warn{text-align:center;margin:0 0 8px}
+.lbl{display:block;margin:14px 0 6px;font-size:14px;color:var(--mute)}
+.pick{display:flex}.pick button{flex:1}
+.setupcard select{width:100%}
+.setupcard .row{margin-top:18px}.setupcard .row button{flex:1}
